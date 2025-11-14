@@ -1,0 +1,93 @@
+﻿@using TaskFilmInCinema.Utitlies
+@model IEnumerable<ApplicationUser>
+
+<div class="container">
+    <div class="row mb-3 align-items-center my-3">
+        <div class="col-md-6">
+            <h2 class="display-6">All Users</h2>
+        </div>
+        <div class="col-md-6 text-md-end text-start mt-2 mt-md-0">
+            <a href="/Admin/User/Create" class="btn btn-success">Create</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var isLocked = item.LockoutEnd != null && item.LockoutEnd > DateTimeOffset.UtcNow;
+
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.FirstName @item.LastName</td>
+                            <td>@item.Email</td>
+                            <td class="user-status-badge">
+                                @if (isLocked)
+                                {
+                                    <span class="badge text-bg-danger">Locked</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-success">Active</span>
+                                }
+                            </td>
+                            <td>
+                                @if (User.IsInRole(SD.SUPER_ADMIN_ROLE) || User.IsInRole(SD.ADMIN_ROLE))
+                                {
+                                    <a href="@Url.Action("LockUnLock", "User", new { area = "Admin", id = item.Id })"
+                                       class="btn btn-sm @(isLocked ? "btn-success" : "btn-danger") lock-btn">
+                                        @(isLocked ? "UnLock" : "Lock")
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span>No Actions</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const buttons = document.querySelectorAll(".lock-btn");
+
+            buttons.forEach(btn => {
+                btn.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    const url = this.getAttribute("href");
+                    const action = this.textContent.trim();
+
+                    Swal.fire({
+                        title: `Are you sure you want to ${action} this user?`,
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonText: `Yes, ${action} it!`,
+                        cancelButtonText: "Cancel",
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = url;
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+}

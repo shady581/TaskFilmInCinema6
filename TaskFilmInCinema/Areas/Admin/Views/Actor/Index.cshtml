@@ -1,0 +1,42 @@
+@model IEnumerable<TaskFilmInCinema.Models.Actor>
+
+@{
+    ViewData["Title"] = "Actors";
+}
+
+<h2 class="mb-4">Actors</h2>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Image</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var actor in Model)
+        {
+            <tr>
+                <td>@actor.Act_Id</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(actor.Img))
+                    {
+                        <img src="~/images/@actor.Img" alt="Actor Image" width="100" height="100" class="rounded" />
+                    }
+                    else
+                    {
+                        <span>No Image</span>
+                    }
+                </td>
+                <td>
+                    <a asp-area="Admin" asp-controller="Actor" asp-action="Edit" asp-route-id="@actor.Act_Id" class="btn btn-sm btn-primary">Edit</a>
+                    <a asp-area="Admin" asp-controller="Actor" asp-action="Details" asp-route-id="@actor.Act_Id" class="btn btn-sm btn-info">Details</a>
+                    <a asp-area="Admin" asp-controller="Actor" asp-action="Delete" asp-route-id="@actor.Act_Id" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-area="Admin" asp-controller="Actor" asp-action="Create" class="btn btn-success mt-3">Add New Actor</a>
